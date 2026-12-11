@@ -1,0 +1,3 @@
+numpy>=1.21
+opencv-python>=4.5        # a headless build (opencv-python-headless) also works without --show
+onnxruntime>=1.16         # CPU. NVIDIA GPU: onnxruntime-gpu. Jetson: the JetPack build of onnxruntime-gpu (see README)
