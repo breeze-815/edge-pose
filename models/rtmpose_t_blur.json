@@ -1,0 +1,20 @@
+{
+ "file": "rtmpose_t_blur.onnx",
+ "sha256": "28ad56383afaed03d87e24e2d4f9717ecb563614a5619590d32c8f4290b57be1",
+ "bytes": 13377962,
+ "size": "t",
+ "ckpt": "runs/rtmt_ft_s0/last.pt",
+ "released_weights": "weights/rtmpose-t_body7_256x192.pth",
+ "params": 3337007,
+ "opset": 17,
+ "torch": "2.7.0+cu126",
+ "check": {
+  "crops": 423,
+  "max_abs_logit_diff": 1.1906027793884277e-05,
+  "max_abs_score_diff": 6.586313247680664e-06,
+  "keypoints_moved": 0,
+  "keypoints_total": 7191,
+  "max_move_px": 0.0
+ },
+ "time": "2026-12-09 14:44:42"
+}
