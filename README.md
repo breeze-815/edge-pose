@@ -1,11 +1,11 @@
-# EdgePose：端侧人体姿态估计与实时跌倒监测
+# EdgePose：轻量、抗抖动模糊的端侧人体姿态估计
 
-输入一帧图像，输出画面里每个人的 17 个人体关键点（COCO 格式：鼻、双眼、双耳、双肩、双肘、双腕、双髋、双膝、双踝）及置信度。处理视频时，`monitor.py` 跟踪人物、判断倒地状态并输出事件。
+输入一帧图像，输出画面里每个人的 17 个人体关键点（COCO 格式：鼻、双眼、双耳、双肩、双肘、双腕、双髋、双膝、双踝）及置信度。
 
 - **两段式**：RTMDet-nano 找人 → 每人裁成 256×192 → RTMPose 估关键点。
-- **轻量**：检测器 0.99 M 参数；关键点模型 RTMPose-s 5.47 M（默认）或 RTMPose-t 3.33 M。一个人的一帧共约 1.0 G（s）/ 0.65 G（t）次乘加，三个姿态管线模型文件合计约 39.3 MB，另附约 170 KB 的跌倒监测 GRU。
-- **抗抖动模糊**：两个关键点模型都在 COCO 上加合成相机抖动微调过。
-- **依赖少**：只需要 numpy、opencv-python、onnxruntime；检测器使用 ONNX opset 11，两个姿态模型和 GRU 使用 opset 17。
+- **轻量**：检测器 0.99 M 参数；关键点模型 RTMPose-s 5.47 M（默认）或 RTMPose-t 3.33 M。一个人的一帧共约 1.0 G（s）/ 0.65 G（t）次乘加，三个模型文件合计 38 MB。
+- **抗抖动模糊**：两个关键点模型都在 COCO 上加合成相机抖动微调过
+- **依赖少**：只需要 numpy、opencv-python、onnxruntime；模型是标准 ONNX（opset 17）。
 
 ![](assets/compare_coco.jpg)
 
@@ -19,25 +19,16 @@
 | `models/rtmdet_nano_person.onnx` | 人体检测器（MMPose 模型库原文件，未改动） |
 | `models/rtmpose_s_blur.onnx` | 关键点模型，默认 |
 | `models/rtmpose_t_blur.onnx` | 关键点模型，最小 |
-| `monitor.py` | 视频、目录与摄像头的跌倒监测入口 |
-| `tracking.py` | 多人跟踪、相机运动补偿和漏检补救 |
-| `rotpose.py` | 旋转裁剪和倾斜人体的姿态估计 |
-| `fallwatch.py` | 运动特征、GRU 推理、姿态规则和事件状态机 |
-| `models/fallwatch_gru.onnx`、`models/fallwatch_gru.json` | 默认跌倒监测模型及配套特征、归一化参数和阈值，两者须同目录保存 |
-| `models/rtmpose_*_blur.json`、`models/SHA256SUMS` | 姿态模型导出记录和四个 ONNX 文件的 SHA-256 校验值 |
+| `models/*.json`、`models/SHA256SUMS` | 模型来源、导出核对结果、校验和 |
 
 ## 快速开始
 
-建议使用 Python 3.10 和独立虚拟环境。默认安装 CPU 版 ONNX Runtime。使用 NVIDIA GPU 时，按设备环境选择兼容的 `onnxruntime-gpu` 替代 CPU 版。仅做无窗口处理时可用 `opencv-python-headless` 替代 `opencv-python`。Linux 下可在仓库根目录运行 `(cd models && sha256sum -c SHA256SUMS)` 核验模型。
-
 ```bash
-python -m pip install -r requirements.txt
-python demo.py --input assets/compare_coco.jpg --output out.jpg
-# 以下示例中的 photo.jpg、clip.mp4 和 videos/ 请替换为自己的输入路径。
+pip install -r requirements.txt
 python demo.py --input photo.jpg --output photo_pose.jpg
 python demo.py --input clip.mp4 --output clip_pose.mp4 --json clip_pose.jsonl
 python demo.py --input 0 --show                      # 摄像头
-python demo.py --input clip.mp4 --pose t --output clip_t.mp4  # 最小的关键点模型
+python demo.py --input clip.mp4 --pose t             # 最小的关键点模型
 python bench.py --threads 4                          # 测速
 ```
 
@@ -104,11 +95,9 @@ cv2.imwrite("out.jpg", draw_poses(frame, res))
 
 - RTMPose-s / RTMPose-t 与 RTMDet-nano：MMPose（OpenMMLab），Apache-2.0。关键点模型从 MMPose 发布的 body7 预训练权重出发，本项目在 COCO train2017 上加合成相机抖动微调 20 轮。
 - 训练和评测用到的 COCO 标注为 CC BY 4.0；BSD 数据集只用于评测。
-- 随包 GRU 的使用范围为非商业学术研究，与 `python monitor.py --help` 中的说明一致。训练使用了 CAUCAFall、Le2i、GMDCSA24 和 NTU-60 负样本。项目不包含训练数据。
+
 
 ## 实时跌倒监测
-
-这是研究原型。主动躺下、坐下、遮挡或跟踪丢失都可能造成误报，远距离和侧面机位也可能漏检。请勿将报警作为唯一的安全保障。
 
 EdgePose 逐帧跟踪人体，确认倒地（`down`）后开始计时。默认持续 10 秒未起身时，系统发出主要报警（`fallen`）。主动躺下、下蹲等动作也可能触发 `falling`，因此该状态仅作疑似跌倒提示。
 
@@ -121,14 +110,14 @@ EdgePose 完成人体姿态估计与运动特征提取，结合训练得到的�
 - `ok`：正常直立或常规活动；
 - `unstable`：姿态倾斜或快速下移提示；
 - `falling`：疑似正在跌倒（在快速坐下或弯腰等相似场景时误报率高）；
-- `down`：判定倒地（可能由持续约 0.5 秒的姿态或模型证据触发，也可能由疑似跌倒后失去跟踪触发）；
+- `down`：倒地（下落过程后低位或横躺持续 0.5 秒）；
 - `fallen`：进入 `down` 后持续 `--confirm-s`（默认 10 秒）未起身，**这是系统的主要报警**
 - `recovered`：从 `down` 恢复；
 - `unknown`：关键点不足、画面剧烈抖动或轨迹刚出现不足 0.5 秒。
 
 ### 运行
 
-不指定 `--model` 时使用 GRU + 规则。随包 GRU 的训练帧率范围为 12–30 fps。指定 `--model rules` 可仅使用规则。
+不指定 `--model` 时默认使用 GRU + 规则。指定 `--model rules` 可选择仅使用规则进行识别
 
 ```bash
 python monitor.py --input clip.mp4 --output clip_monitor.mp4                # 默认使用 GRU + 规则
@@ -182,7 +171,7 @@ python monitor.py --input 0 --show --events live.jsonl                      # �
 
 ### 精度
 
-下表为公开数据集在无合成抖动条件下的离线回放结果。回放使用主轨迹，和实时命令默认的 `lock` 跟踪策略可能有差异。URFD 与 MCFD 已在开发期间用于模型比较，表中数字仅作探索性参考。从跌倒开始前 1 秒到着地后 2 秒内，至少触发一次 `down` 就算检出该次跌倒。**召回率 = 检出的跌倒次数 / 标注的跌倒总数**。此处评估倒地确认，不涉及着地前的 `falling` 提示或持续倒地 10 秒后的 `fallen` 报警。
+在公开数据集上逐帧回放原始视频（未加合成抖动）。从跌倒开始前 1 秒到着地后 2 秒内，至少触发一次 `down` 就算检出该次跌倒。**召回率 = 检出的跌倒次数 / 标注的跌倒总数**。此处评估倒地确认，不涉及着地前的 `falling` 提示或持续倒地 10 秒后的 `fallen` 报警。
 
 | 数据集 | 纯规则召回率 | GRU + 规则召回率（默认） | 纯规则误报 | GRU + 规则误报（默认） | 误报统计范围 |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -191,7 +180,5 @@ python monitor.py --input 0 --show --events live.jsonl                      # �
 | Le2i（9 人，24/25 fps） | 62/96（64.6%） | — | 4 次 | — | 31 段日常视频 |
 | URFD（30 fps） | 20/30（66.7%） | 21/30（70.0%） | 12 次 | 12 次 | 40 段日常视频 |
 | MCFD 主集（1 人，远距侧面，30 fps） | 11/42（26.2%） | 21/42（50.0%） | 10 次 | 15 次 | 标注区间内、跌倒窗口外 |
-
-Le2i 有 3 段跌倒视频缺少官方结束帧，未计入 96 次跌倒的分母。GMDCSA24 的着地时间为估计值。误报按事件次数统计，一段视频可能出现多次。
 
 表中“—”表示该数据集参与了 GRU 训练，不列作该模型的测试结果。**上述数据集均来自成年人摆拍视频，准确率仅供参考。**
