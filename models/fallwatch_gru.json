@@ -1,0 +1,103 @@
+{
+ "feature_names": [
+  "trunk_deg",
+  "trunk_rate",
+  "aspect",
+  "vext_L",
+  "hip_drop",
+  "head_drop",
+  "hip_vy",
+  "head_vy",
+  "hip_ay",
+  "knee_l",
+  "knee_r",
+  "hipang_l",
+  "hipang_r",
+  "scale_ratio",
+  "hip_above_ankle",
+  "q_valid_1s",
+  "q_score",
+  "src_det",
+  "src_low",
+  "src_rescued",
+  "src_missing"
+ ],
+ "mean": [
+  30.03935432434082,
+  4.641043663024902,
+  0.9030272960662842,
+  2.3311867713928223,
+  0.26948291063308716,
+  0.7171027064323425,
+  0.09035676717758179,
+  0.17323946952819824,
+  0.05725841224193573,
+  150.1537322998047,
+  151.44461059570312,
+  148.81494140625,
+  148.57757568359375,
+  1.0036911964416504,
+  1.0817677974700928,
+  0.8041136860847473,
+  0.5021049380302429,
+  0.7998422384262085,
+  0.0708845928311348,
+  0.018903173506259918,
+  0.11036998778581619
+ ],
+ "std": [
+  38.457191467285156,
+  68.77713012695312,
+  1.0861725807189941,
+  0.8904751539230347,
+  1.05990469455719,
+  1.4560078382492065,
+  1.1313060522079468,
+  3.7893176078796387,
+  16.784196853637695,
+  35.20153045654297,
+  32.75749969482422,
+  33.902992248535156,
+  33.91572952270508,
+  0.23824191093444824,
+  0.6895238757133484,
+  0.33921676874160767,
+  0.24213266372680664,
+  0.40011826157569885,
+  0.2566319704055786,
+  0.13618312776088715,
+  0.3133503794670105
+ ],
+ "thresholds": {
+  "falling": 0.95,
+  "down": 0.85,
+  "model_down_visibility_gate": "recent"
+ },
+ "persist_frames": 2,
+ "classes": [
+  "ok",
+  "falling",
+  "down"
+ ],
+ "fps": 24.0003840061441,
+ "feature_version": 1,
+ "train_fps_range": [
+  12.0,
+  30.0
+ ],
+ "input_clip_z": 8.0,
+ "std_floor": 0.001,
+ "fps_aug": {
+  "train_fps_range": [
+   12.0,
+   30.0
+  ],
+  "grid_jitter_frac": 0.2,
+  "dropped_features": [
+   "dt"
+  ],
+  "input_clip_z": 8.0,
+  "std_floor": 0.001,
+  "resampling": "every training sequence in every epoch (variant e + 1 = epoch e, rng (seed, series index, e + 1)): train_seq.resample_rate to U(train_fps_range) on a jittered grid (decimation below the source rate, linear interpolation at or above it), then flip / noise / dropout; features recomputed by fallwatch.FeatureExtractor"
+ }
+}

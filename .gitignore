@@ -1,3 +1,20 @@
 __pycache__/
-*.pyc
+*.py[cod]
+.pytest_cache/
+.venv/
+.env
 models/trt_cache/
+*.jsonl
+*.npz
+*.mp4
+*.avi
+out/
+series/
+bench_*.json
+
+# Local research files outside this release
+/gait.py
+/mobility.py
+/mobility_report.py
+/tests/test_gait.py
+/tests/test_mobility.py
