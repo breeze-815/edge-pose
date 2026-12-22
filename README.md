@@ -16,9 +16,14 @@
 | `edgepose.py` | 推理库：`EdgePose`（整条流程）、`PersonDetector`、`PoseEstimator`、`draw_poses`、`to_json` |
 | `demo.py` | 图片 / 文件夹 / 视频 / 摄像头 → 画好骨架的输出 + 可选 JSON |
 | `bench.py` | 在当前设备上测速 |
+| `rotpose.py` | 旋转裁剪姿态估计：`pose_two_pass`（倾斜 / 横躺人体）、`pose_rotated`、`body_axis_angle` |
+| `tracking.py` | 时序跟踪库：`TrackingPipeline`（跟踪、相机运动补偿、漏检补救）、`TrackSeries`、`series_from_video` |
+| `fallwatch.py` | 跌倒监测库：`FallWatch`（状态机）、`FeatureExtractor`、`RuleConfig`、`FallModel` |
+| `monitor.py` | 视频 / 文件夹 / 图片文件夹 / 摄像头 → 标注视频 + 事件 JSONL + 可选 `.npz` 序列 |
 | `models/rtmdet_nano_person.onnx` | 人体检测器（MMPose 模型库原文件，未改动） |
 | `models/rtmpose_s_blur.onnx` | 关键点模型，默认 |
 | `models/rtmpose_t_blur.onnx` | 关键点模型，最小 |
+| `models/fallwatch_gru.onnx` | 跌倒监测时序模型（GRU），默认 |
 | `models/*.json`、`models/SHA256SUMS` | 模型来源、导出核对结果、校验和 |
 
 ## 快速开始
